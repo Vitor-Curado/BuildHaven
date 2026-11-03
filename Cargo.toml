@@ -1,8 +1,11 @@
 [package]
 name = "buildhaven"
 default-run = "buildhaven"
-version = "0.5.2"
+version = "0.5.4"
 edition = "2024"
+authors = ["Vitor Curado <vitorbmcurado@proton.me>"]
+description = "A template for building web application"
+repository = "https://github.com/Vitor-Curado/buildhaven"
 
 [dependencies]
 # --- Web / HTTP ---
@@ -45,25 +48,6 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 metrics-exporter-prometheus = "0.18"
 tracing = "0.1.44"
 metrics = "0.24"
-
-# --- Investigate / potentially add ---
-# API
-# utoipa
-
-# Authorization — only if custom RBAC gets complicated
-# casbin
-
-# Background jobs — only if you need a job system
-# apalis / fang
-
-# Caching — only if you need application-level caching
-# moka
-
-# Email — only if you send email
-# lettre
-
-# CSRF — only if you're doing cookie-based browser auth
-# tower-csrf
 
 [build-dependencies]
 walkdir = "2"

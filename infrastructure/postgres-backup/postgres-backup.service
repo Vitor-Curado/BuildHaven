@@ -1,0 +1,11 @@
+[Unit]
+Description=BuildHaven PostgreSQL backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=postgres-backup
+Group=postgres-backup
+EnvironmentFile=/etc/buildhaven/postgres-backup.env
+ExecStart=/opt/buildhaven-backup/backup.sh

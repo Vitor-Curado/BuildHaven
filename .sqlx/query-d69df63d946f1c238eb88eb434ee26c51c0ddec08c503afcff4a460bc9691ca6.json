@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT t.id, t.name, t.slug, t.created_at, t.colour\nFROM tags AS t\nINNER JOIN posts_tags AS pt ON pt.tag_id = t.id\nWHERE pt.post_id = $1\nORDER BY t.name ASC;",
+  "query": "SELECT id, name, slug, published, created_at, colour\nFROM tags\nWHERE slug = $1;",
   "describe": {
     "columns": [
       {
@@ -20,18 +20,23 @@
       },
       {
         "ordinal": 3,
+        "name": "published",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "colour",
         "type_info": "Text"
       }
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
@@ -39,8 +44,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "bef7f85a49d14b086b14878e5c51ba30a26a38a611002737fee6280a8f037f44"
+  "hash": "d69df63d946f1c238eb88eb434ee26c51c0ddec08c503afcff4a460bc9691ca6"
 }

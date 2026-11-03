@@ -44,6 +44,18 @@ h3 {
   font-size: var(--font-size-extra-medium);
 }
 
+h4 {
+  font-size: var(--font-size-medium);
+}
+
+h5 {
+  font-size: var(--font-size-small);
+}
+
+h6 {
+  font-size: var(--font-size-extra-small);
+}
+
 p {
   margin: 0;
   color: var(--color-text);

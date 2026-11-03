@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="{{ base.page.locale }}" data-theme="night">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{{ base.seo.title }}</title>
-        <meta name="description" content="{{ base.seo.description }}">
-        <link rel="canonical" href="{{ base.seo.canonical_url }}">
-        <link rel="icon" href="/media/icons/{{ base.favicon }}">
-        <link rel="stylesheet" href="/dist/{{ base.assets.css }}">
-        {% block head %}{% endblock %}
+        <title>{{ base.page.title }}</title>
+        <meta name="description" content="{{ base.page.description }}">
+        <link rel="canonical" href="{{ base.page.canonical_url }}">
+        <link rel="icon" href="/media/icons/{{ base.page.favicon }}">
+        <link rel="stylesheet" href="/dist/{{ base.stuff.assets.css }}">
+        {% include "partials/open-graph.html" %}
     </head>
 
     <body>
@@ -17,6 +17,11 @@
             {% block content %}{% endblock %}
         </main>
         {% include "partials/footer.html" %}
-        <script type="module" src="/dist/{{ base.assets.js }}"></script>
+        <script type="module" src="/dist/{{ base.stuff.assets.js }}"></script>
+        {% for schema in base.page.json_ld %}
+            <script type="application/ld+json">
+                {{ schema | safe }}
+            </script>
+        {% endfor %}
     </body>
 </html>

@@ -58,33 +58,23 @@ pub const THEMES: &[Theme] = &[
         id: "burgundy",
         name: "Burgundy",
         icon: "burgundy.png",
-    }
+    },
 ];
 
 pub const DOCS: &[DocItem] = &[
     DocItem {
-        title: "Decisions",
-        slug: "decicions",
-        markdown: include_str!("../docs/decisions.md"),
+        title: "BuildHaven",
+        slug: "buildhaven",
+        markdown: include_str!("../docs/buildhaven.md"),
     },
     DocItem {
-        title: "Learned concepts",
-        slug: "learned-concepts",
-        markdown: include_str!("../docs/learned-concepts.md"),
+        title: "Tech stack",
+        slug: "tech-stack",
+        markdown: include_str!("../docs/tech-stack.md"),
     },
     DocItem {
-        title: "Learning journey",
-        slug: "learning-journey",
-        markdown: include_str!("../docs/learning-journey.md"),
-    },
-    DocItem {
-        title: "Scope",
-        slug: "scope",
-        markdown: include_str!("../docs/scope.md"),
-    },
-    DocItem {
-        title: "What is software engineering",
-        slug: "what-is-software-engineering",
-        markdown: include_str!("../docs/what-is-software-engineering.md"),
-    },
+        title: "Setup",
+        slug: "setup",
+        markdown: include_str!("../docs/setup.md"),
+    }
 ];

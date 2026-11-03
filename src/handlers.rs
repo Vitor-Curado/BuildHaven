@@ -1,19 +1,10 @@
 use crate::{
-    auth::verify_password,
-    constants::{self, icons, titles},
-    error::{AppError, AppResult},
-    models::{LoginForm, NewPost, UpdatePost},
-    repository::{
-        create_post, delete_post, find_user_by_email, get_all_posts, get_post_by_id,
-        get_posts_by_slug, get_published_posts, increment_post_views, publish_post, unpublish_post,
-        update_post,
-    },
-    state::AppState,
-    templates::{
+    auth::verify_password, constants::{self, icons, titles}, error::{AppError, AppResult}, models::{LoginForm, NewPost, UpdatePost}, repository::{
+        create_post, delete_post, find_user_by_email, get_all_posts, get_post_by_id, get_posts_by_slug, get_published_posts_with_tags, increment_post_views, publish_post, unpublish_post, update_post,
+    }, state::AppState, templates::{
         AdminEditPostTemplate, AdminNewPostTemplate, AdminPostsTemplate, AdminTemplate,
         BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate,
-    },
-    utils::markdown_to_html,
+    }, utils::markdown_to_html,
 };
 
 use axum::{
@@ -46,7 +37,7 @@ pub fn render_template<T: Template>(t: T) -> AppResult<Response> {
 }
 
 pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
-    let posts = get_published_posts(&state.db).await?;
+    let postsWithTags = get_published_posts_with_tags(&state.db).await?;
 
     render_template(IndexTemplate {
         base: BaseTemplateContext::build_base_context(
@@ -56,7 +47,7 @@ pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
             "/",
             icons::BLOG,
         ),
-        posts,
+        postsWithTags,
     })
 }
 

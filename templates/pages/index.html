@@ -5,33 +5,36 @@
     <h1> Blog </h1>
   </header>
 
-  {% if posts.is_empty() %}
+  {% if postsWithTags.is_empty() %}
     <p>No posts yet.</p>
   {% else %}
     <section class="posts">
-      {% for post in posts %}
+      {% for postsWithTag in postsWithTags %}
         <article class="post card">
           <header class="post-header">
             <h2 class="post-title">
-              <a href="/{{ post.slug }}"> {{ post.title }} </a>
+              <a href="/{{ postsWithTag.post.slug }}"> {{ postsWithTag.post.title }} </a>
             </h2>
-            {% if let Some(published_at) = post.formatted_published_at() %}
+            {% if let Some(published_at) = postsWithTag.post.formatted_published_at() %}
                 <p>
                     <strong> Published: </strong>
                     <time datetime="{{ published_at }}">
-                        {{ post.formatted_published_at().unwrap() }}
+                        {{ postsWithTag.post.formatted_published_at().unwrap() }}
                     </time>
-                    ({{ post.formatted_time_since_publication().unwrap() }} after creation)
+                    ({{ postsWithTag.post.formatted_time_since_publication().unwrap() }} after creation)
                 </p>
             {% endif %}
             <p>
-              <strong> Views: </strong> {{ post.views }}
+              <strong> Views: </strong> {{ postsWithTag.post.views }}
             </p>
             <p>
-              <strong> Tags: </strong> Not yet implemented
+              <strong> Tags: </strong> 
+              {% for tag in postsWithTag.tags %}
+                  <span class="tag">{{ tag.name }}</span>
+              {% endfor %}
             </p>
           </header>
-          <a href="/{{ post.slug }}"> Read post </a>
+          <a href="/{{ postsWithTag.post.slug }}"> Read post </a>
         </article>
       {% endfor %}
     </section>

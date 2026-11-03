@@ -14,6 +14,7 @@
 
 .navbar-group {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-medium);
 
   list-style: none;
@@ -51,7 +52,7 @@
 
 /* Hover state */
 :where(.navbar-link, .dropdown-button):hover {
-  color: var(--color-accent);
+  color: var(--color-accent-hover);
 }
 
 /* Navbar icons */

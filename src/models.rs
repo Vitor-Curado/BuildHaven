@@ -2,12 +2,6 @@ use serde::Deserialize;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-#[derive(Deserialize)]
-pub struct LoginForm {
-    pub email: String,
-    pub password: String,
-}
-
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct Post {
     pub id: Uuid,
@@ -104,25 +98,6 @@ impl Post {
     }
 }
 
-#[derive(Debug, Clone, sqlx::FromRow)]
-pub struct Tag {
-    pub id: Uuid,
-    pub name: String,
-    pub slug: String,
-    pub created_at: OffsetDateTime,
-    pub colour: String,
-}
-
-#[derive(Debug, Clone, sqlx::FromRow)]
-pub struct User {
-    pub id: Uuid,
-    pub username: String,
-    pub email: String,
-    pub password_hash: String,
-    pub created_at: OffsetDateTime,
-    pub updated_at: OffsetDateTime,
-}
-
 #[derive(Debug, Deserialize)]
 pub struct NewPost {
     pub title: String,
@@ -138,6 +113,68 @@ pub struct UpdatePost {
     pub meta_description: String,
     pub content: String,
 }
+
+// ***** Tag-ish related stuff *****
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct Tag {
+    pub id: Uuid,
+    pub name: String,
+    pub slug: String,
+    pub published: bool,
+    pub created_at: OffsetDateTime,
+    pub colour: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct PostWithTags {
+    pub post: Post,
+    pub tags: Vec<Tag>,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct PostTagRow {
+    // Post
+    pub id: Uuid,
+    pub title: String,
+    pub seo_title: String,
+    pub meta_description: String,
+    pub slug: String,
+    pub content: String,
+    pub status: String,
+    pub views: i32,
+    pub published_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
+    pub updated_at: OffsetDateTime,
+
+    // Optional tag (LEFT JOIN)
+    pub tag_id: Option<Uuid>,
+    pub tag_name: Option<String>,
+    pub tag_slug: Option<String>,
+    pub tag_created_at: Option<OffsetDateTime>,
+    pub tag_colour: Option<String>,
+    pub tag_published: Option<bool>,
+}
+
+// ***** User Auth *****
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct User {
+    pub id: Uuid,
+    pub username: String,
+    pub email: String,
+    pub password_hash: String,
+    pub created_at: OffsetDateTime,
+    pub updated_at: OffsetDateTime,
+}
+
+#[derive(Deserialize)]
+pub struct LoginForm {
+    pub email: String,
+    pub password: String,
+}
+
+// ***** Tower-sessions *****
 
 #[derive(Debug, Clone)]
 pub struct Session {

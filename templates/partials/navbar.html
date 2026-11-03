@@ -17,7 +17,7 @@
             </button>
 
             <ul class="dropdown-menu">
-                {% for doc in base.docs %}
+                {% for doc in base.stuff.docs %}
                 <li>
                     <a href="/docs/{{ doc.slug }}" class="dropdown-link">
                         {{ doc.title }}
@@ -43,7 +43,7 @@
             </button>
 
             <ul class="dropdown-menu">
-                {% for theme in base.themes %}
+                {% for theme in base.stuff.themes %}
                 <li>
                     <button
                         class="dropdown-link"

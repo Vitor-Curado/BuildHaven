@@ -1,0 +1,30 @@
+.hero {
+  padding-block: var(--spacing-extra-large);
+  padding-inline: var(--spacing-medium);
+  text-align: center;
+}
+
+.hero-content {
+  max-width: var(--content-width-medium);
+  margin-inline: auto;
+}
+
+.hero-title {
+  font-size: var(--font-size-extra-large);
+  line-height: var(--line-height-tight);
+}
+
+.hero-description {
+  margin-top: var(--spacing-medium);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-medium);
+  line-height: var(--line-height-relaxed);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-small);
+  margin-top: var(--spacing-large);
+}

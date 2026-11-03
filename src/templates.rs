@@ -1,26 +1,46 @@
 use crate::{
     assets::Assets,
-    models::Post,
+    models::{Post, PostWithTags},
     navbar::{DOCS, DocItem, THEMES, Theme},
-    state::AppState
+    state::AppState,
 };
 use askama::Template;
+use serde_json::Value;
 use std::sync::Arc;
 
+const DEFAULT_LOCALE: &str = "en";
+
 #[derive(Clone)]
-pub struct SeoMetadata {
+pub struct PageMetadata {
     pub title: String,
     pub description: String,
     pub canonical_url: String,
+    pub locale: String,
+    pub favicon: &'static str,
+    pub json_ld: Vec<Value>,
+}
+
+#[derive(Clone)]
+pub struct OpenGraphMetadata {
+    pub title: String,
+    pub description: String,
+    pub image: Option<String>,
+    pub locale: String,
+    pub og_type: &'static str,
+}
+
+#[derive(Clone)]
+pub struct Stuff {
+    pub assets: Arc<Assets>,
+    pub themes: &'static [Theme],
+    pub docs: &'static [DocItem],
 }
 
 #[derive(Clone)]
 pub struct BaseTemplateContext {
-    pub seo: SeoMetadata,
-    pub favicon: &'static str,
-    pub assets: Arc<Assets>,
-    pub themes: &'static [Theme],
-    pub docs: &'static [DocItem],
+    pub page: PageMetadata,
+    pub stuff: Stuff,
+    pub open_graph: OpenGraphMetadata,
 }
 
 impl BaseTemplateContext {
@@ -31,17 +51,38 @@ impl BaseTemplateContext {
         favicon: &'static str,
         assets: Arc<Assets>,
         docs: &'static [DocItem],
+        locale: &'static str
     ) -> Self {
-        Self {
-            seo: SeoMetadata {
-                title: title.into(),
-                description: description.into(),
-                canonical_url,
-            },
+        let title = title.into();
+        let description = description.into();
+
+        let page = PageMetadata {
+            title: title.clone(),
+            description: description.clone(),
+            canonical_url,
+            locale: locale.into(),
             favicon,
+            json_ld: Vec::new()
+        };
+
+        let open_graph = OpenGraphMetadata {
+            title,
+            description,
+            image: None,
+            locale: locale.into(),
+            og_type: "website",
+        };
+
+        let stuff = Stuff {
             assets,
             themes: THEMES,
             docs,
+        };
+
+        Self {
+            page,
+            open_graph,
+            stuff,
         }
     }
 
@@ -62,6 +103,7 @@ impl BaseTemplateContext {
             favicon,
             state.assets.clone(),
             DOCS,
+            DEFAULT_LOCALE
         )
     }
 }
@@ -82,11 +124,11 @@ pub struct ResumeTemplate {
 #[template(path = "pages/index.html")]
 pub struct IndexTemplate {
     pub base: BaseTemplateContext,
-    pub posts: Vec<Post>
+    pub postsWithTags: Vec<PostWithTags>,
 }
 
 #[derive(Template)]
-#[template(path = "pages/blog_post.html", escape = "none")]
+#[template(path = "pages/blog-post.html", escape = "none")]
 pub struct BlogPostTemplate {
     pub base: BaseTemplateContext,
     pub post: Post,

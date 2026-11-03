@@ -25,6 +25,7 @@ CREATE TABLE tags (
     id UUID PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
     slug TEXT NOT NULL UNIQUE,
+    published BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     colour TEXT NOT NULL DEFAULT '#000000',
 
@@ -37,3 +38,6 @@ CREATE TABLE posts_tags (
     tag_id UUID NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
     PRIMARY KEY (post_id, tag_id)
 );
+
+CREATE UNIQUE INDEX tags_name_lower_unique
+ON tags (lower(name));

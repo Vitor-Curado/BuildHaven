@@ -17,6 +17,9 @@ pub fn public_routes() -> Router<AppState> {
     Router::new()
         .route(constants::endpoints::HOME, get(home))
         .route(constants::endpoints::BLOG_POST, get(blog_post))
+        // To implement:
+        // /tags
+        // /tags/{slug}
         .route(
             constants::endpoints::LOGIN,
             get(login_page).post(login_user),

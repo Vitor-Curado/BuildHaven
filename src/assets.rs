@@ -9,6 +9,8 @@ use askama::Template;
 use serde::Deserialize;
 use std::{fs, sync::Arc};
 
+const DEFAULT_LOCALE: &str = "en";
+
 #[derive(Debug, Deserialize)]
 struct ViteManifestEntry {
     // The file is actually the JS, don't blame me blame Vite
@@ -58,6 +60,7 @@ impl Assets {
             icons::CONTACT,
             Arc::new(self.clone()),
             DOCS,
+            DEFAULT_LOCALE
         );
         let template = ContactTemplate { base };
 
@@ -73,6 +76,7 @@ impl Assets {
                 icons::DOCS,
                 Arc::new(self.clone()),
                 DOCS,
+                DEFAULT_LOCALE
             );
 
             let html = markdown_to_html(doc.markdown);
