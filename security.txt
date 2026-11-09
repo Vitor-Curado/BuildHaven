@@ -1,0 +1,4 @@
+Contact: mailto:vitorbmcurado@proton.me
+Expires: 2027-10-31T00:00:00Z
+Preferred-Languages: en, fr, pt
+Canonical: https://buildhaven.cc/.well-known/security.txt

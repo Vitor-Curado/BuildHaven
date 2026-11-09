@@ -2,6 +2,7 @@
 @import "./base.css";
 @import "./buttons.css";
 @import "./cards.css";
+@import "./contact-us.css";
 @import "./containers.css";
 @import "./disclosure.css";
 @import "./dropdown.css";
@@ -13,7 +14,6 @@
 @import "./layout.css";
 @import "./media.css";
 @import "./navbar.css";
-@import "./pages.css";
 @import "./posts.css";
 @import "./stats.css";
 @import "./themes.css";

@@ -20,7 +20,9 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 
 COPY . .
-RUN ./scripts/build-release.sh
+RUN cargo run --release --bin assets
+RUN cargo build --release
+# RUN ./scripts/build-release.sh
 
 # ---------- Runtime stage ----------
 FROM debian:bookworm-slim

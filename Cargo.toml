@@ -14,7 +14,7 @@ tower-http = { version = "0.7.1", features = ["fs", "trace", "set-header", "comp
 tower_governor = { version = "0.8.0", features = ["axum"] }
 
 # --- Sessions / authentication ---
-tower-sessions = "0.14"
+tower-sessions = "0.15"
 tower-sessions-sqlx-store = { version = "0.15", features = ["postgres"] }
 argon2 = "0.6.0"
 

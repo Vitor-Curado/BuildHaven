@@ -1,0 +1,24 @@
+==============================
+Benchmark Timestamp: 2026-11-08_14-57-52
+URL: http://127.0.0.1:3000/
+Threads: 16
+Connections: 1000
+Duration: 30s
+==============================
+
+Running 30s test @ http://127.0.0.1:3000/
+  16 threads and 1000 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    25.42ms   44.44ms   1.69s    99.28%
+    Req/Sec     2.70k   481.37    16.95k    94.99%
+  Latency Distribution
+     50%   22.65ms
+     75%   23.11ms
+     90%   23.78ms
+     99%   28.82ms
+  1286778 requests in 30.09s, 9.58GB read
+Requests/sec:  42759.33
+Transfer/sec:    326.06MB
+
+==============================
+

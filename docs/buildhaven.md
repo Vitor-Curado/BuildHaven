@@ -28,3 +28,7 @@ Other upgrades:
 * Content Security Policy
 * HTTP Strict Transport Security
 * Security headers
+
+## Things I enjoy
+
+* Bananas
