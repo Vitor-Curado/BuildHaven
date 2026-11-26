@@ -1,7 +1,7 @@
 use crate::models::{NewPost, Post, PostTagRow, PostWithTags, Tag, UpdatePost, User};
-use std::collections::HashMap;
 use slug::slugify;
 use sqlx::PgPool;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 pub async fn create_post(pool: &PgPool, new_post: &NewPost) -> Result<Post, sqlx::Error> {
@@ -31,9 +31,13 @@ pub async fn get_all_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
 }
 
 pub async fn get_published_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
-    sqlx::query_file_as!(Post, "sql/queries/posts/get_published_posts.sql", "published")
-        .fetch_all(pool)
-        .await
+    sqlx::query_file_as!(
+        Post,
+        "sql/queries/posts/get_published_posts.sql",
+        "published"
+    )
+    .fetch_all(pool)
+    .await
 }
 
 pub async fn get_published_posts_with_tags(
@@ -81,14 +85,7 @@ pub async fn get_published_posts_with_tags(
         };
 
         // LEFT JOIN means a post may not have a tag.
-        if let (
-            Some(id),
-            Some(name),
-            Some(slug),
-            Some(created_at),
-            Some(colour),
-            Some(published),
-        ) = (
+        if let (Some(id), Some(name), Some(slug), Some(created_at), Some(colour), Some(published)) = (
             row.tag_id,
             row.tag_name,
             row.tag_slug,
@@ -115,9 +112,14 @@ pub async fn get_posts_paginated(
     limit: i64,
     offset: i64,
 ) -> Result<Vec<Post>, sqlx::Error> {
-    sqlx::query_file_as!(Post, "sql/queries/posts/get_posts_paginated.sql", limit, offset)
-        .fetch_all(pool)
-        .await
+    sqlx::query_file_as!(
+        Post,
+        "sql/queries/posts/get_posts_paginated.sql",
+        limit,
+        offset
+    )
+    .fetch_all(pool)
+    .await
 }
 
 pub async fn get_post_by_id(pool: &PgPool, post_id: Uuid) -> Result<Option<Post>, sqlx::Error> {

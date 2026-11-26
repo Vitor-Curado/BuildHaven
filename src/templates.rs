@@ -1,14 +1,9 @@
 use crate::{
-    assets::Assets,
-    models::{Post, PostWithTags},
-    navbar::{DOCS, DocItem, THEMES, Theme},
-    state::AppState,
+    assets::Assets, constants::locales, models::{Post, PostWithTags, Tag}, navbar::{DOCS, DocItem, THEMES, Theme}, state::AppState,
 };
 use askama::Template;
 use serde_json::Value;
 use std::sync::Arc;
-
-const DEFAULT_LOCALE: &str = "en";
 
 #[derive(Clone)]
 pub struct PageMetadata {
@@ -51,7 +46,7 @@ impl BaseTemplateContext {
         favicon: &'static str,
         assets: Arc<Assets>,
         docs: &'static [DocItem],
-        locale: &'static str
+        locale: &'static str,
     ) -> Self {
         let title = title.into();
         let description = description.into();
@@ -62,7 +57,7 @@ impl BaseTemplateContext {
             canonical_url,
             locale: locale.into(),
             favicon,
-            json_ld: Vec::new()
+            json_ld: Vec::new(),
         };
 
         let open_graph = OpenGraphMetadata {
@@ -103,7 +98,7 @@ impl BaseTemplateContext {
             favicon,
             state.assets.clone(),
             DOCS,
-            DEFAULT_LOCALE
+            locales::ENGLISH,
         )
     }
 }
@@ -111,12 +106,6 @@ impl BaseTemplateContext {
 #[derive(Template)]
 #[template(path = "pages/login.html")]
 pub struct LoginTemplate {
-    pub base: BaseTemplateContext,
-}
-
-#[derive(Template)]
-#[template(path = "pages/resume.html")]
-pub struct ResumeTemplate {
     pub base: BaseTemplateContext,
 }
 
@@ -136,6 +125,15 @@ pub struct BlogPostTemplate {
 }
 
 #[derive(Template)]
+#[template(path = "pages/tags.html")]
+pub struct TagsTemplate {
+    pub base: BaseTemplateContext,
+    pub tags: Vec<Tag>,
+}
+
+// SSG templates
+
+#[derive(Template)]
 #[template(path = "pages/docs.html", escape = "none")]
 pub struct DocsTemplate {
     pub base: BaseTemplateContext,
@@ -148,6 +146,8 @@ pub struct DocsTemplate {
 pub struct ContactTemplate {
     pub base: BaseTemplateContext,
 }
+
+// Admin-related
 
 #[derive(Template)]
 #[template(path = "pages/admin.html")]

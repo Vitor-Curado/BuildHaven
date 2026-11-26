@@ -1,5 +1,6 @@
-pub mod endpoints {
+pub mod routes {
     pub const HOME: &str = "/";
+    pub const TAGS: &str = "/tags";
     pub const BLOG_POST: &str = "/{slug}";
     pub const CONTACT: &str = "/contact";
     pub const DOCS: &str = "/docs";
@@ -12,6 +13,24 @@ pub mod endpoints {
     pub const ADMIN_DELETE_POST: &str = "/admin/posts/{id}/delete";
     pub const ADMIN_PUBLISH_POST: &str = "/admin/posts/{id}/publish";
     pub const ADMIN_UNPUBLISH_POST: &str = "/admin/posts/{id}/unpublish";
+}
+
+pub mod titles {
+    pub const HOME: &str = "BuildHaven";
+    pub const TAGS: &str = "Tags";
+    pub const BLOG: &str = "Blog";
+    pub const CONTACT: &str = "Contact";
+    pub const DOCS: &str = "Documentation";
+    pub const LOGIN: &str = "Login";
+}
+
+pub mod descriptions {
+    pub const HOME: &str = "Welcome to BuildHaven, a personal website programmed from scratch using Rust, TS, Postgres and AWS. Here you can find various blog posts and hopefully I can make you smile";
+    pub const BLOG: &str = "Blog posts ranging from heartfelt stories to funny, to thoughtful, and a variety of other topics.";
+    pub const TAGS: &str = "Here you may find out more about the tags I have";
+    pub const LOGIN: &str = "Sign in to BuildHaven";
+    pub const CONTACT: &str = "Contact information to get in touch with me";
+    pub const DOCS: &str = "Heartfelt story-telling about my journey into software development, unfinished and full of humanity. I hope you enjoy it";
 }
 
 pub mod icons {
@@ -27,12 +46,21 @@ pub mod icons {
     pub const THEME: &str = "theme.svg";
 }
 
-pub mod titles {
-    pub const BLOG: &str = "Blog";
-    pub const CONTACT: &str = "Contact";
-    pub const DOCS: &str = "Documentation";
-    pub const HOME: &str = "BuildHaven";
-    pub const LOGIN: &str = "Login";
+pub mod contact_information {
+    pub const EMAIL: &str = "vitorbmcurado@proton.me";
+    pub const LINKEDIN: &str = "https://www.linkedin.com/in/vitor-curado/";
+    pub const GITHUB: &str = "https://github.com/Vitor-Curado";
+    pub const WHATSAPP: &str = "https://wa.me/16477817484";
+}
+
+pub mod cookies {
+    pub const SESSION_TOKEN: &str = "session_token";
+    pub const SESSION_ID: &str = "session_id";
+}
+
+pub mod locales {
+    pub const ENGLISH: &str = "en";
+    pub const FRENCH: &str = "fr";
 }
 
 pub mod paths {
@@ -49,42 +77,4 @@ pub mod errors {
     pub const NOT_FOUND: &str = "Not found";
     pub const UNAUTHORIZED: &str = "Unauthorized";
     pub const INTERNAL: &str = "Internal server error";
-}
-
-pub mod cookies {
-    pub const SESSION_TOKEN: &str = "session_token";
-    pub const SESSION_ID: &str = "session_id";
-}
-
-pub mod service {
-    pub const NAME: &str = "buildhaven";
-}
-
-pub mod project {
-    pub const NAME: &str = "BuildHaven";
-    pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-    pub const REPOSITORY: &str = "https://github.com/Vitor-Curado/BuildHaven/";
-}
-
-pub mod seo_descriptions {
-    pub const HOME: &str = "Welcome to BuildHaven, a personal website programmed from scratch using Rust, TS, Postgres and AWS. Here you can find various blog posts and hopefully I can make you smile";
-    pub const BLOG: &str = "Blog posts ranging from heartfelt stories to funny, to thoughtful, and a variety of other topics.";
-    pub const LOGIN: &str = "Sign in to BuildHaven";
-    pub const CONTACT: &str = "Contact information to get in touch with me";
-    pub const DOCS: &str = "Heartfelt story-telling about my journey into software development, unfinished and full of humanity. I hope you enjoy it";
-}
-
-pub mod seo_canonical_paths {
-    use crate::constants::endpoints;
-    pub const HOME: &str = endpoints::HOME;
-    pub const BLOG: &str = endpoints::BLOG_POST;
-    pub const CONTACT: &str = endpoints::CONTACT;
-    pub const DOCS: &str = endpoints::DOCS;
-}
-
-pub mod contact_information {
-    pub const EMAIL: &str = "vitorbmcurado@proton.me";
-    pub const LINKEDIN: &str = "https://www.linkedin.com/in/vitor-curado/";
-    pub const GITHUB: &str = "https://github.com/Vitor-Curado";
-    pub const WHATSAPP: &str = "https://wa.me/16477817484";
 }

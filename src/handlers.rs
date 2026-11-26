@@ -1,9 +1,11 @@
 use crate::{
-    auth::verify_password, constants::{self, icons, titles}, error::{AppError, AppResult}, models::{LoginForm, NewPost, UpdatePost}, repository::{
-        create_post, delete_post, find_user_by_email, get_all_posts, get_post_by_id, get_posts_by_slug, get_published_posts_with_tags, increment_post_views, publish_post, unpublish_post, update_post,
+    auth::verify_password, constants::{routes, icons, descriptions, titles}, error::{AppError, AppResult}, models::{LoginForm, NewPost, UpdatePost}, repository::{
+        create_post, delete_post, find_user_by_email, get_all_posts, get_all_tags, get_post_by_id,
+        get_posts_by_slug, get_published_posts_with_tags, increment_post_views, publish_post,
+        unpublish_post, update_post,
     }, state::AppState, templates::{
         AdminEditPostTemplate, AdminNewPostTemplate, AdminPostsTemplate, AdminTemplate,
-        BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate,
+        BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate, TagsTemplate,
     }, utils::markdown_to_html,
 };
 
@@ -43,11 +45,27 @@ pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
         base: BaseTemplateContext::build_base_context(
             &state,
             titles::BLOG,
-            constants::seo_descriptions::HOME,
+            descriptions::HOME,
             "/",
             icons::BLOG,
         ),
         postsWithTags,
+    })
+}
+
+pub async fn tags(State(state): State<AppState>) -> Result<Response, AppError> {
+    let tags = get_all_tags(&state.db).await?;
+
+    render_template(TagsTemplate {
+        base: BaseTemplateContext::build_base_context(
+            &state,
+            titles::TAGS,
+            descriptions::TAGS,
+            routes::TAGS,
+            icons::BLOG,
+        ),
+
+        tags
     })
 }
 
@@ -114,7 +132,7 @@ pub async fn login_page(State(state): State<AppState>) -> impl IntoResponse {
         base: BaseTemplateContext::build_base_context(
             &state,
             titles::LOGIN,
-            constants::seo_descriptions::LOGIN,
+            descriptions::LOGIN,
             "/login",
             icons::LOGIN,
         ),
@@ -129,7 +147,7 @@ pub async fn admin(State(state): State<AppState>) -> AppResult<Response> {
         base: BaseTemplateContext::build_base_context(
             &state,
             titles::BLOG,
-            constants::seo_descriptions::BLOG,
+            descriptions::BLOG,
             "/admin",
             icons::DOCS,
         ),
@@ -143,7 +161,7 @@ pub async fn admin_posts(State(state): State<AppState>) -> AppResult<Response> {
         base: BaseTemplateContext::build_base_context(
             &state,
             "Manage Posts",
-            constants::seo_descriptions::BLOG,
+            descriptions::BLOG,
             "/admin/posts",
             icons::BLOG,
         ),
@@ -156,7 +174,7 @@ pub async fn admin_new_post(State(state): State<AppState>) -> AppResult<Response
         base: BaseTemplateContext::build_base_context(
             &state,
             "New Post",
-            constants::seo_descriptions::BLOG,
+            descriptions::BLOG,
             "/admin/new-post",
             icons::BLOG,
         ),
@@ -169,7 +187,7 @@ pub async fn admin_create_post(
 ) -> AppResult<Response> {
     create_post(&state.db, &form).await?;
 
-    Ok(Redirect::to("/admin/posts").into_response())
+    Ok(Redirect::to(routes::ADMIN_POSTS).into_response())
 }
 
 pub async fn admin_edit_post(
@@ -184,7 +202,7 @@ pub async fn admin_edit_post(
         base: BaseTemplateContext::build_base_context(
             &state,
             "Edit post",
-            constants::seo_descriptions::BLOG,
+            descriptions::BLOG,
             &format!("/admin/posts/{}", post.id),
             icons::BLOG,
         ),
@@ -216,7 +234,7 @@ pub async fn admin_delete_post(
         return Err(AppError::NotFound);
     }
 
-    Ok(Redirect::to("/admin/posts").into_response())
+    Ok(Redirect::to(routes::ADMIN_POSTS).into_response())
 }
 
 pub async fn admin_publish_post(
@@ -229,7 +247,7 @@ pub async fn admin_publish_post(
         return Err(AppError::NotFound);
     }
 
-    Ok(Redirect::to(&format!("/admin/posts")).into_response())
+    Ok(Redirect::to(routes::ADMIN_POSTS).into_response())
 }
 
 pub async fn admin_unpublish_post(
@@ -242,5 +260,5 @@ pub async fn admin_unpublish_post(
         return Err(AppError::NotFound);
     }
 
-    Ok(Redirect::to(&format!("/admin/posts")).into_response())
+    Ok(Redirect::to(routes::ADMIN_POSTS).into_response())
 }

@@ -1,15 +1,9 @@
 use crate::{
-    constants::{self, icons, paths::VITE_MANIFEST, titles},
-    error::{AppError, AppResult},
-    navbar::DOCS,
-    templates::{BaseTemplateContext, ContactTemplate, DocsTemplate},
-    utils::markdown_to_html,
+    constants::{descriptions, icons, locales, paths::VITE_MANIFEST, routes, titles}, error::{AppError, AppResult}, navbar::DOCS, templates::{BaseTemplateContext, ContactTemplate, DocsTemplate}, utils::markdown_to_html,
 };
 use askama::Template;
 use serde::Deserialize;
 use std::{fs, sync::Arc};
-
-const DEFAULT_LOCALE: &str = "en";
 
 #[derive(Debug, Deserialize)]
 struct ViteManifestEntry {
@@ -55,12 +49,12 @@ impl Assets {
     fn generate_contact(&self) -> AppResult<()> {
         let base = BaseTemplateContext::new(
             titles::CONTACT,
-            constants::seo_descriptions::CONTACT,
-            constants::seo_canonical_paths::CONTACT.into(),
+            descriptions::CONTACT,
+            routes::CONTACT.into(),
             icons::CONTACT,
             Arc::new(self.clone()),
             DOCS,
-            DEFAULT_LOCALE
+            locales::ENGLISH,
         );
         let template = ContactTemplate { base };
 
@@ -71,12 +65,12 @@ impl Assets {
         for doc in DOCS {
             let base = BaseTemplateContext::new(
                 doc.title,
-                constants::seo_descriptions::DOCS,
-                constants::seo_canonical_paths::DOCS.into(),
+                descriptions::DOCS,
+                routes::DOCS.into(),
                 icons::DOCS,
                 Arc::new(self.clone()),
                 DOCS,
-                DEFAULT_LOCALE
+                locales::ENGLISH,
             );
 
             let html = markdown_to_html(doc.markdown);

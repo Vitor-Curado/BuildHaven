@@ -76,5 +76,5 @@ pub const DOCS: &[DocItem] = &[
         title: "Setup",
         slug: "setup",
         markdown: include_str!("../docs/setup.md"),
-    }
+    },
 ];

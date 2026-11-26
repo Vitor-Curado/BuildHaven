@@ -11,7 +11,7 @@ use time::Duration;
 use tower_http::{
     compression::CompressionLayer,
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
-    services::{ServeDir, ServeFile}
+    services::{ServeDir, ServeFile},
 };
 use tower_sessions::{Expiry, SessionManagerLayer};
 use tower_sessions_sqlx_store::PostgresStore;
@@ -50,7 +50,10 @@ pub fn app(state: AppState, session_store: PostgresStore) -> Router {
         .merge(protected_routes(state.clone()))
         .route("/metrics", get(metrics_endpoint))
         .route_service("/robots.txt", ServeFile::new("static/robots.txt"))
-        .route_service("/.well-known/security.txt", ServeFile::new("static/.well-known/security.txt"))
+        .route_service(
+            "/.well-known/security.txt",
+            ServeFile::new("static/.well-known/security.txt"),
+        )
         .layer(session_layer)
         .nest_service("/media", media_service)
         .nest_service("/dist", dist_service)

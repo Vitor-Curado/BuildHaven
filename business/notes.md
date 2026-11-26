@@ -15,10 +15,11 @@
 
 * OWASP-compliant website
 
-## Website scope
+## Endpoints
 
-Endpoints:
-* Home, static
+* Home
+* About
+* Contact
 
 ## Requirements
 

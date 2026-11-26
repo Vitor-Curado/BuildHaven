@@ -1,1 +1,0 @@
-// HTTP ↔ login ↔ sessions ↔ authentication

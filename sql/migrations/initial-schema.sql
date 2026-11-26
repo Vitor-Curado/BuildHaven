@@ -10,7 +10,6 @@ CREATE TABLE users (
 CREATE TABLE posts (
     id UUID PRIMARY KEY,
     title TEXT NOT NULL,
-    seo_title TEXT NOT NULL,
     meta_description TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     content TEXT NOT NULL,
@@ -23,7 +22,7 @@ CREATE TABLE posts (
 
 CREATE TABLE tags (
     id UUID PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     published BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

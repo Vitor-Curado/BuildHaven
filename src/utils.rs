@@ -1,5 +1,13 @@
 use pulldown_cmark::{Parser, html};
 
+pub fn canonical_url(base_url: &str, route: &str) -> String {
+    format!(
+        "{}/{}",
+        base_url.trim_end_matches('/'),
+        route.trim_start_matches('/')
+    )
+}
+
 #[must_use]
 pub fn markdown_to_html(md: &str) -> String {
     let parser = Parser::new(md);

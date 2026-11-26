@@ -13,10 +13,10 @@
             Rust · TypeScript · PostgreSQL · AWS
         </span>
         <a
-            href="{{ crate::constants::project::REPOSITORY }}"
+            href="{{ env!("CARGO_PKG_REPOSITORY") }}"
             class="footer-link footer-version"
         >
-            v{{ crate::constants::project::VERSION }}
+            v{{ env!("CARGO_PKG_VERSION") }}
         </a>
     </div>
 </footer>
