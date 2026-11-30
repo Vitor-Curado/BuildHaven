@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT \n    id, \n    title, \n    seo_title,\n    meta_description,\n    slug,\n    content,\n    status,\n    views,\n    published_at, \n    created_at, \n    updated_at\nFROM posts\nORDER BY created_at DESC;",
+  "query": "SELECT\n    p.id,\n    p.title,\n    p.meta_description,\n    p.slug,\n    p.content,\n    p.status,\n    p.views,\n    p.published_at,\n    p.created_at,\n    p.updated_at\nFROM posts AS p\nINNER JOIN posts_tags AS pt ON pt.post_id = p.id\nINNER JOIN tags AS t ON t.id = pt.tag_id\nWHERE t.slug = $1\n    AND p.status = 'published'\nORDER BY p.published_at DESC NULLS LAST, p.created_at DESC;",
   "describe": {
     "columns": [
       {
@@ -15,55 +15,51 @@
       },
       {
         "ordinal": 2,
-        "name": "seo_title",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 3,
         "name": "meta_description",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "slug",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "content",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "status",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "views",
         "type_info": "Int4"
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "published_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Text"
+      ]
     },
     "nullable": [
-      false,
       false,
       false,
       false,
@@ -76,5 +72,5 @@
       false
     ]
   },
-  "hash": "ce7f7270d0989d3efb042cc021c782b3abb74ca03575b70edb1928fb3ba372db"
+  "hash": "fab057b4ca278742544e717f2bf7a37ba60fc1a3f2e8ab2efc1a3e07d07fa1ae"
 }

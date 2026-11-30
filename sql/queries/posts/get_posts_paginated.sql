@@ -1,7 +1,6 @@
 SELECT 
     id, 
     title, 
-    seo_title,
     meta_description,
     slug, 
     content, 

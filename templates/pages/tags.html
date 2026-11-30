@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <header>
+    <h1>Tags</h1>
+    <p>
+      Explore BuildHaven by topic. Each tag is a small doorway into a
+      collection of posts.
+    </p>
+  </header>
+
+  {% if tags.is_empty() %}
+    <p>No tags yet.</p>
+  {% else %}
+    <section class="tags" aria-label="Available tags">
+      {% for tag in tags %}
+        {% if tag.published %}
+          <article class="tag card">
+            <header>
+              <h2>
+                <a href="/tags/{{ tag.slug }}">
+                    <span
+                        class="tag"
+                        style="--tag-colour: {{ tag.colour }}"
+                    >
+                    {{ tag.name }}
+                </span>
+                </a>
+              </h2>
+            </header>
+
+            <a href="/tags/{{ tag.slug }}">Explore posts →</a>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

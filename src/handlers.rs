@@ -1,12 +1,19 @@
 use crate::{
-    auth::verify_password, constants::{routes, icons, descriptions, titles}, error::{AppError, AppResult}, models::{LoginForm, NewPost, UpdatePost}, repository::{
+    auth::verify_password,
+    constants::{descriptions, icons, routes, titles},
+    error::{AppError, AppResult},
+    models::{LoginForm, NewPost, UpdatePost},
+    repository::{
         create_post, delete_post, find_user_by_email, get_all_posts, get_all_tags, get_post_by_id,
         get_posts_by_slug, get_published_posts_with_tags, increment_post_views, publish_post,
         unpublish_post, update_post,
-    }, state::AppState, templates::{
+    },
+    state::AppState,
+    templates::{
         AdminEditPostTemplate, AdminNewPostTemplate, AdminPostsTemplate, AdminTemplate,
         BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate, TagsTemplate,
-    }, utils::markdown_to_html,
+    },
+    utils::markdown_to_html,
 };
 
 use axum::{
@@ -44,10 +51,10 @@ pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
     render_template(IndexTemplate {
         base: BaseTemplateContext::build_base_context(
             &state,
-            titles::BLOG,
+            titles::HOME,
             descriptions::HOME,
-            "/",
-            icons::BLOG,
+            routes::HOME,
+            icons::HOME,
         ),
         postsWithTags,
     })
@@ -65,7 +72,7 @@ pub async fn tags(State(state): State<AppState>) -> Result<Response, AppError> {
             icons::BLOG,
         ),
 
-        tags
+        tags,
     })
 }
 
@@ -121,10 +128,10 @@ pub async fn login_user(
 
     if let Err(error) = session.insert("user_id", user.id).await {
         tracing::error!(?error, "Failed to create user sessions");
-        return Redirect::to("/login");
+        return Redirect::to(routes::LOGIN);
     }
 
-    Redirect::to("/admin")
+    Redirect::to(routes::ADMIN)
 }
 
 pub async fn login_page(State(state): State<AppState>) -> impl IntoResponse {
@@ -133,7 +140,7 @@ pub async fn login_page(State(state): State<AppState>) -> impl IntoResponse {
             &state,
             titles::LOGIN,
             descriptions::LOGIN,
-            "/login",
+            routes::LOGIN,
             icons::LOGIN,
         ),
     })
@@ -148,7 +155,7 @@ pub async fn admin(State(state): State<AppState>) -> AppResult<Response> {
             &state,
             titles::BLOG,
             descriptions::BLOG,
-            "/admin",
+            routes::ADMIN,
             icons::DOCS,
         ),
     })
@@ -162,7 +169,7 @@ pub async fn admin_posts(State(state): State<AppState>) -> AppResult<Response> {
             &state,
             "Manage Posts",
             descriptions::BLOG,
-            "/admin/posts",
+            routes::ADMIN_POSTS,
             icons::BLOG,
         ),
         posts,
@@ -175,7 +182,7 @@ pub async fn admin_new_post(State(state): State<AppState>) -> AppResult<Response
             &state,
             "New Post",
             descriptions::BLOG,
-            "/admin/new-post",
+            routes::ADMIN_NEW_POST,
             icons::BLOG,
         ),
     })
@@ -201,8 +208,8 @@ pub async fn admin_edit_post(
     render_template(AdminEditPostTemplate {
         base: BaseTemplateContext::build_base_context(
             &state,
-            "Edit post",
-            descriptions::BLOG,
+            &post.title,
+            &post.meta_description,
             &format!("/admin/posts/{}", post.id),
             icons::BLOG,
         ),
@@ -221,7 +228,7 @@ pub async fn admin_update_post(
         return Err(AppError::NotFound);
     }
 
-    Ok(Redirect::to("/admin/posts").into_response())
+    Ok(Redirect::to(routes::ADMIN_POSTS).into_response())
 }
 
 pub async fn admin_delete_post(

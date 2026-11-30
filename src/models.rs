@@ -6,7 +6,6 @@ use uuid::Uuid;
 pub struct Post {
     pub id: Uuid,
     pub title: String,
-    pub seo_title: String,
     pub meta_description: String,
     pub slug: String,
     pub content: String,
@@ -101,7 +100,6 @@ impl Post {
 #[derive(Debug, Deserialize)]
 pub struct NewPost {
     pub title: String,
-    pub seo_title: String,
     pub meta_description: String,
     pub content: String,
 }
@@ -109,7 +107,6 @@ pub struct NewPost {
 #[derive(Debug, Deserialize)]
 pub struct UpdatePost {
     pub title: String,
-    pub seo_title: String,
     pub meta_description: String,
     pub content: String,
 }
@@ -137,7 +134,6 @@ pub struct PostTagRow {
     // Post
     pub id: Uuid,
     pub title: String,
-    pub seo_title: String,
     pub meta_description: String,
     pub slug: String,
     pub content: String,

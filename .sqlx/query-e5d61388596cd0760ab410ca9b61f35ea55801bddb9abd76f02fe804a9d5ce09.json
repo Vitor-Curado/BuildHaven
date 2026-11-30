@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT \n    id, \n    title, \n    seo_title,\n    meta_description,\n    slug,\n    content, \n    status,\n    views,\n    published_at,\n    created_at, \n    updated_at\nFROM posts\nwhere slug = $1\nAND status = 'published';",
+  "query": "INSERT INTO posts (id, title, meta_description, slug, content)\n    VALUES ($1, $2, $3, $4, $5)\n    RETURNING \n        id, \n        title, \n        meta_description,\n        slug,\n        content,\n        status,\n        views,\n        published_at, \n        created_at, \n        updated_at;",
   "describe": {
     "columns": [
       {
@@ -15,57 +15,55 @@
       },
       {
         "ordinal": 2,
-        "name": "seo_title",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 3,
         "name": "meta_description",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "slug",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "content",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "status",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "views",
         "type_info": "Int4"
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "published_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
         "Text"
       ]
     },
     "nullable": [
-      false,
       false,
       false,
       false,
@@ -78,5 +76,5 @@
       false
     ]
   },
-  "hash": "bc9201b8ac84e678223b7871e6395787ba215f19994fb1f2a75d1f849ca21e87"
+  "hash": "e5d61388596cd0760ab410ca9b61f35ea55801bddb9abd76f02fe804a9d5ce09"
 }

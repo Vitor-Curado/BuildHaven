@@ -1,9 +1,14 @@
 use crate::{
-    assets::Assets, constants::locales, models::{Post, PostWithTags, Tag}, navbar::{DOCS, DocItem, THEMES, Theme}, state::AppState,
+    assets::Assets,
+    constants::locales,
+    models::{Post, PostWithTags, Tag},
+    navbar::{DOCS, DocItem, THEMES, Theme},
+    state::AppState,
 };
 use askama::Template;
 use serde_json::Value;
 use std::sync::Arc;
+use time::format_description::well_known::Rfc3339;
 
 #[derive(Clone)]
 pub struct PageMetadata {
@@ -13,6 +18,48 @@ pub struct PageMetadata {
     pub locale: String,
     pub favicon: &'static str,
     pub json_ld: Vec<Value>,
+}
+
+impl PageMetadata {
+    pub fn add_json_ld(&mut self, schema: Value) {
+        self.json_ld.push(schema);
+    }
+
+    pub fn add_web_page_schema(&mut self) {
+        self.add_json_ld(serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": self.title,
+            "description": self.description,
+            "url": self.canonical_url,
+            "inLanguage": self.locale
+        }));
+    }
+
+    pub fn add_blog_post_schema(&mut self, post: &Post) {
+        let date_published = post.published_at.map(|date| date.format(&Rfc3339).unwrap());
+
+        let date_modified = post.updated_at.format(&Rfc3339).unwrap();
+
+        let mut schema = serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": post.title,
+            "description": post.meta_description,
+            "url": self.canonical_url,
+            "dateModified": date_modified,
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": self.canonical_url
+            }
+        });
+
+        if let Some(date_published) = date_published {
+            schema["datePublished"] = serde_json::Value::String(date_published);
+        }
+
+        self.add_json_ld(schema);
+    }
 }
 
 #[derive(Clone)]
@@ -51,7 +98,7 @@ impl BaseTemplateContext {
         let title = title.into();
         let description = description.into();
 
-        let page = PageMetadata {
+        let mut page = PageMetadata {
             title: title.clone(),
             description: description.clone(),
             canonical_url,
@@ -59,6 +106,8 @@ impl BaseTemplateContext {
             favicon,
             json_ld: Vec::new(),
         };
+
+        page.add_web_page_schema();
 
         let open_graph = OpenGraphMetadata {
             title,

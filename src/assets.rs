@@ -1,5 +1,9 @@
 use crate::{
-    constants::{descriptions, icons, locales, paths::VITE_MANIFEST, routes, titles}, error::{AppError, AppResult}, navbar::DOCS, templates::{BaseTemplateContext, ContactTemplate, DocsTemplate}, utils::markdown_to_html,
+    constants::{descriptions, icons, locales, paths::VITE_MANIFEST, routes, titles},
+    error::{AppError, AppResult},
+    navbar::DOCS,
+    templates::{BaseTemplateContext, ContactTemplate, DocsTemplate},
+    utils::markdown_to_html,
 };
 use askama::Template;
 use serde::Deserialize;

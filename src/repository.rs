@@ -13,7 +13,6 @@ pub async fn create_post(pool: &PgPool, new_post: &NewPost) -> Result<Post, sqlx
         "sql/queries/posts/create_post.sql",
         id,
         new_post.title,
-        new_post.seo_title,
         new_post.meta_description,
         slug,
         new_post.content
@@ -66,7 +65,6 @@ pub async fn get_published_posts_with_tags(
                     post: Post {
                         id: row.id,
                         title: row.title,
-                        seo_title: row.seo_title,
                         meta_description: row.meta_description,
                         slug: row.slug,
                         content: row.content,
@@ -147,7 +145,6 @@ pub async fn update_post(
         "sql/queries/posts/update_post.sql",
         post_id,
         update.title,
-        update.seo_title,
         update.meta_description,
         update.content
     )

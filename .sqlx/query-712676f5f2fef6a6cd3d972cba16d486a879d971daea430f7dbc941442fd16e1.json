@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\nSELECT\n    -- Post fields\n    p.id,\n    p.title,\n    p.seo_title,\n    p.meta_description,\n    p.slug,\n    p.content,\n    p.status,\n    p.views,\n    p.published_at,\n    p.created_at,\n    p.updated_at,\n    -- Tag fields (nullable because of LEFT JOIN)\n    t.id AS \"tag_id?\",\n    t.name AS \"tag_name?\",\n    t.slug AS \"tag_slug?\",\n    t.created_at AS \"tag_created_at?\",\n    t.colour AS \"tag_colour?\",\n    t.published AS \"tag_published?\"\nFROM posts AS p\nLEFT JOIN posts_tags AS pt ON pt.post_id = p.id\nLEFT JOIN tags AS t ON t.id = pt.tag_id\nWHERE p.status = $1\nORDER BY\n    p.published_at DESC NULLS LAST,\n    p.created_at DESC,\n    t.name ASC;\n",
+  "query": "\nSELECT\n    -- Post fields\n    p.id,\n    p.title,\n    p.meta_description,\n    p.slug,\n    p.content,\n    p.status,\n    p.views,\n    p.published_at,\n    p.created_at,\n    p.updated_at,\n    -- Tag fields (nullable because of LEFT JOIN)\n    t.id AS \"tag_id?\",\n    t.name AS \"tag_name?\",\n    t.slug AS \"tag_slug?\",\n    t.created_at AS \"tag_created_at?\",\n    t.colour AS \"tag_colour?\",\n    t.published AS \"tag_published?\"\nFROM posts AS p\nLEFT JOIN posts_tags AS pt ON pt.post_id = p.id\nLEFT JOIN tags AS t ON t.id = pt.tag_id\nWHERE p.status = $1\nORDER BY\n    p.published_at DESC NULLS LAST,\n    p.created_at DESC,\n    t.name ASC;\n",
   "describe": {
     "columns": [
       {
@@ -15,76 +15,71 @@
       },
       {
         "ordinal": 2,
-        "name": "seo_title",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 3,
         "name": "meta_description",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "slug",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "content",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "status",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "views",
         "type_info": "Int4"
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "published_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 11,
+        "ordinal": 10,
         "name": "tag_id?",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 12,
+        "ordinal": 11,
         "name": "tag_name?",
         "type_info": "Text"
       },
       {
-        "ordinal": 13,
+        "ordinal": 12,
         "name": "tag_slug?",
         "type_info": "Text"
       },
       {
-        "ordinal": 14,
+        "ordinal": 13,
         "name": "tag_created_at?",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 15,
+        "ordinal": 14,
         "name": "tag_colour?",
         "type_info": "Text"
       },
       {
-        "ordinal": 16,
+        "ordinal": 15,
         "name": "tag_published?",
         "type_info": "Bool"
       }
@@ -95,7 +90,6 @@
       ]
     },
     "nullable": [
-      false,
       false,
       false,
       false,
@@ -114,5 +108,5 @@
       false
     ]
   },
-  "hash": "4e7cda9c33c36ef35b677a9303bfdcd0dd95b9f4b3e35a7029c986071d15495e"
+  "hash": "712676f5f2fef6a6cd3d972cba16d486a879d971daea430f7dbc941442fd16e1"
 }

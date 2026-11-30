@@ -1,6 +1,7 @@
 pub mod routes {
     pub const HOME: &str = "/";
     pub const TAGS: &str = "/tags";
+    pub const TAGS_SLUG: &str = "/tags/{slug}";
     pub const BLOG_POST: &str = "/{slug}";
     pub const CONTACT: &str = "/contact";
     pub const DOCS: &str = "/docs";
@@ -16,21 +17,20 @@ pub mod routes {
 }
 
 pub mod titles {
-    pub const HOME: &str = "BuildHaven";
-    pub const TAGS: &str = "Tags";
-    pub const BLOG: &str = "Blog";
-    pub const CONTACT: &str = "Contact";
-    pub const DOCS: &str = "Documentation";
-    pub const LOGIN: &str = "Login";
+    pub const HOME: &str = "BuildHaven — Stories & Ideas";
+    pub const TAGS: &str = "Tags — BuildHaven";
+    pub const BLOG: &str = "Blog — BuildHaven";
+    pub const CONTACT: &str = "Contact — BuildHaven";
+    pub const LOGIN: &str = "Login — BuildHaven";
 }
 
 pub mod descriptions {
-    pub const HOME: &str = "Welcome to BuildHaven, a personal website programmed from scratch using Rust, TS, Postgres and AWS. Here you can find various blog posts and hopefully I can make you smile";
-    pub const BLOG: &str = "Blog posts ranging from heartfelt stories to funny, to thoughtful, and a variety of other topics.";
-    pub const TAGS: &str = "Here you may find out more about the tags I have";
-    pub const LOGIN: &str = "Sign in to BuildHaven";
-    pub const CONTACT: &str = "Contact information to get in touch with me";
-    pub const DOCS: &str = "Heartfelt story-telling about my journey into software development, unfinished and full of humanity. I hope you enjoy it";
+    pub const HOME: &str = "BuildHaven is a personal website built from scratch. Explore stories, ideas, quotes and more.";
+    pub const BLOG: &str = "Read BuildHaven's blog for personal stories, software development, thoughtful essays, and ideas from a developer building things from scratch.";
+    pub const TAGS: &str = "Explore BuildHaven by topic and discover posts organized by tags, from software development and technology to personal stories and ideas.";
+    pub const LOGIN: &str = "Sign in to BuildHaven.";
+    pub const CONTACT: &str = "Get in touch with Vitor Curado through BuildHaven.";
+    pub const DOCS: &str = "Explore BuildHaven's documentation, technical notes, and stories about building software with Rust, TypeScript, and modern web technologies.";
 }
 
 pub mod icons {

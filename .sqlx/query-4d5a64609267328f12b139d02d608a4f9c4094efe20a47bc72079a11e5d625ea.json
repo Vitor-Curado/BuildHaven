@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT \n    id,\n    title,\n    seo_title,\n    meta_description,\n    slug,\n    content,\n    status,\n    views,\n    published_at,\n    created_at,\n    updated_at\nFROM posts\nWHERE status = $1\nORDER BY published_at DESC NULLS LAST, created_at DESC;",
+  "query": "SELECT \n    id, \n    title, \n    meta_description,\n    slug,\n    content, \n    status,\n    views,\n    published_at,\n    created_at, \n    updated_at\nFROM posts\nwhere slug = $1\nAND status = 'published';",
   "describe": {
     "columns": [
       {
@@ -15,46 +15,41 @@
       },
       {
         "ordinal": 2,
-        "name": "seo_title",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 3,
         "name": "meta_description",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "slug",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "content",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "status",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "views",
         "type_info": "Int4"
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "published_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
@@ -72,11 +67,10 @@
       false,
       false,
       false,
-      false,
       true,
       false,
       false
     ]
   },
-  "hash": "82d6c04e35e2d99dd1741677e172f64ee4de8c504845f29a986df9cd00a26d9d"
+  "hash": "4d5a64609267328f12b139d02d608a4f9c4094efe20a47bc72079a11e5d625ea"
 }

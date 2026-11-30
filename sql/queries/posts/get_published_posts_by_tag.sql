@@ -1,7 +1,6 @@
 SELECT
     p.id,
     p.title,
-    p.seo_title,
     p.meta_description,
     p.slug,
     p.content,
