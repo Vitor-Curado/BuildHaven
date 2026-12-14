@@ -31,10 +31,10 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Run Clippy
         run: cargo clippy
-      - name: Build assets
-        run: cargo run --release --bin assets
-      - name: Build application
-        run: cargo build --release
+      #- name: Build assets
+        #run: cargo run --release --bin assets
+      #- name: Build application
+        #run: cargo build --release
   publish:
     name: Build & Publish Image
     runs-on: ubuntu-24.04-arm
