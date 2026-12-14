@@ -4,14 +4,15 @@ use crate::{
     error::{AppError, AppResult},
     models::{LoginForm, NewPost, UpdatePost},
     repository::{
-        create_post, delete_post, find_user_by_email, get_all_posts, get_all_tags, get_post_by_id,
-        get_posts_by_slug, get_published_posts_with_tags, increment_post_views, publish_post,
-        unpublish_post, update_post,
+        create_post, delete_post, find_user_by_email, get_all_posts_with_tags, get_all_tags,
+        get_post_by_id, get_posts_by_slug, get_published_posts_with_tags, increment_post_views,
+        publish_post, unpublish_post, update_post,
     },
     state::AppState,
     templates::{
-        AdminEditPostTemplate, AdminNewPostTemplate, AdminPostsTemplate, AdminTemplate,
-        BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate, TagsTemplate,
+        AdminEditPostTemplate, AdminNewPostTemplate, AdminPostsTemplate, AdminTagOption,
+        AdminTemplate, BaseTemplateContext, BlogPostTemplate, IndexTemplate, LoginTemplate,
+        TagsTemplate,
     },
     utils::markdown_to_html,
 };
@@ -46,7 +47,7 @@ pub fn render_template<T: Template>(t: T) -> AppResult<Response> {
 }
 
 pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
-    let postsWithTags = get_published_posts_with_tags(&state.db).await?;
+    let posts_with_tags = get_published_posts_with_tags(&state.db).await?;
 
     render_template(IndexTemplate {
         base: BaseTemplateContext::build_base_context(
@@ -56,7 +57,7 @@ pub async fn home(State(state): State<AppState>) -> Result<Response, AppError> {
             routes::HOME,
             icons::HOME,
         ),
-        postsWithTags,
+        posts_with_tags,
     })
 }
 
@@ -71,7 +72,6 @@ pub async fn tags(State(state): State<AppState>) -> Result<Response, AppError> {
             routes::TAGS,
             icons::BLOG,
         ),
-
         tags,
     })
 }
@@ -162,7 +162,7 @@ pub async fn admin(State(state): State<AppState>) -> AppResult<Response> {
 }
 
 pub async fn admin_posts(State(state): State<AppState>) -> AppResult<Response> {
-    let posts = get_all_posts(&state.db).await?;
+    let posts = get_all_posts_with_tags(&state.db).await?;
 
     render_template(AdminPostsTemplate {
         base: BaseTemplateContext::build_base_context(
@@ -177,6 +177,17 @@ pub async fn admin_posts(State(state): State<AppState>) -> AppResult<Response> {
 }
 
 pub async fn admin_new_post(State(state): State<AppState>) -> AppResult<Response> {
+    let all_tags = get_all_tags(&state.db).await?;
+    let tags = all_tags
+        .into_iter()
+        .map(|tag| AdminTagOption {
+            id: tag.id,
+            name: tag.name,
+            colour: tag.colour,
+            selected: false,
+        })
+        .collect();
+
     render_template(AdminNewPostTemplate {
         base: BaseTemplateContext::build_base_context(
             &state,
@@ -185,6 +196,7 @@ pub async fn admin_new_post(State(state): State<AppState>) -> AppResult<Response
             routes::ADMIN_NEW_POST,
             icons::BLOG,
         ),
+        tags,
     })
 }
 
@@ -201,6 +213,25 @@ pub async fn admin_edit_post(
     Path(post_id): Path<Uuid>,
     State(state): State<AppState>,
 ) -> AppResult<Response> {
+    let post_with_tags = get_published_posts_with_tags(&state.db)
+        .await?
+        .into_iter()
+        .find(|item| item.post.id == post_id)
+        .ok_or(AppError::NotFound)?;
+    let selected_ids: std::collections::HashSet<Uuid> =
+        post_with_tags.tags.iter().map(|tag| tag.id).collect();
+
+    let all_tags = get_all_tags(&state.db).await?;
+    let tags = all_tags
+        .into_iter()
+        .map(|tag| AdminTagOption {
+            selected: selected_ids.contains(&tag.id),
+            id: tag.id,
+            name: tag.name,
+            colour: tag.colour,
+        })
+        .collect();
+
     let post = get_post_by_id(&state.db, post_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -213,7 +244,8 @@ pub async fn admin_edit_post(
             &format!("/admin/posts/{}", post.id),
             icons::BLOG,
         ),
-        post,
+        post: post_with_tags.post,
+        tags,
     })
 }
 

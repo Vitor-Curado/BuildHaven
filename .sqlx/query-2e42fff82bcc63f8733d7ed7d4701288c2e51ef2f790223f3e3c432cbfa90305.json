@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE posts\nSET\n    title = $2,\n    meta_description = $3,\n    content = $4,\n    slug = $5,\n    updated_at = NOW()\nWHERE id = $1;\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e42fff82bcc63f8733d7ed7d4701288c2e51ef2f790223f3e3c432cbfa90305"
+}

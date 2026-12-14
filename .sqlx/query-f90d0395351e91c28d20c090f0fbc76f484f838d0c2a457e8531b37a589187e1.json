@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO posts_tags (post_id, tag_id)\nSELECT\n    $1,\n    selected.tag_id\nFROM (\n    SELECT DISTINCT unnest($2::uuid[]) AS tag_id\n) AS selected\nON CONFLICT (post_id, tag_id) DO NOTHING;\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f90d0395351e91c28d20c090f0fbc76f484f838d0c2a457e8531b37a589187e1"
+}

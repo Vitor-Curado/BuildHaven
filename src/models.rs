@@ -2,6 +2,39 @@ use serde::Deserialize;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
+// ***** Posts-Tags *****
+
+#[derive(Debug, Clone)]
+pub struct PostWithTags {
+    pub post: Post,
+    pub tags: Vec<Tag>,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct PostTagRow {
+    // Post
+    pub id: Uuid,
+    pub title: String,
+    pub meta_description: String,
+    pub slug: String,
+    pub content: String,
+    pub status: String,
+    pub views: i32,
+    pub published_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
+    pub updated_at: OffsetDateTime,
+
+    // Optional tag (LEFT JOIN)
+    pub tag_id: Option<Uuid>,
+    pub tag_name: Option<String>,
+    pub tag_slug: Option<String>,
+    pub tag_created_at: Option<OffsetDateTime>,
+    pub tag_colour: Option<String>,
+    pub tag_published: Option<bool>,
+}
+
+// ***** Posts *****
+
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct Post {
     pub id: Uuid,
@@ -102,6 +135,9 @@ pub struct NewPost {
     pub title: String,
     pub meta_description: String,
     pub content: String,
+
+    #[serde(default)]
+    pub tag_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -109,9 +145,12 @@ pub struct UpdatePost {
     pub title: String,
     pub meta_description: String,
     pub content: String,
+
+    #[serde(default)]
+    pub tag_ids: Vec<Uuid>,
 }
 
-// ***** Tag-ish related stuff *****
+// ***** Tags *****
 
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct Tag {
@@ -121,35 +160,6 @@ pub struct Tag {
     pub published: bool,
     pub created_at: OffsetDateTime,
     pub colour: String,
-}
-
-#[derive(Debug, Clone)]
-pub struct PostWithTags {
-    pub post: Post,
-    pub tags: Vec<Tag>,
-}
-
-#[derive(Debug, Clone, sqlx::FromRow)]
-pub struct PostTagRow {
-    // Post
-    pub id: Uuid,
-    pub title: String,
-    pub meta_description: String,
-    pub slug: String,
-    pub content: String,
-    pub status: String,
-    pub views: i32,
-    pub published_at: Option<OffsetDateTime>,
-    pub created_at: OffsetDateTime,
-    pub updated_at: OffsetDateTime,
-
-    // Optional tag (LEFT JOIN)
-    pub tag_id: Option<Uuid>,
-    pub tag_name: Option<String>,
-    pub tag_slug: Option<String>,
-    pub tag_created_at: Option<OffsetDateTime>,
-    pub tag_colour: Option<String>,
-    pub tag_published: Option<bool>,
 }
 
 // ***** User Auth *****

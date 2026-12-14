@@ -25,9 +25,21 @@ RUN cargo build --release
 # RUN ./scripts/build-release.sh
 
 # ---------- Runtime stage ----------
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim AS runtime
 
 WORKDIR /app
+
+# Spoon fed by GH Actions
+ARG VERSION
+ARG VCS_REF
+ARG DESCRIPTION
+ARG REPOSITORY
+
+LABEL org.opencontainers.image.title="BuildHaven" \
+    org.opencontainers.image.description="${DESCRIPTION}}" \
+    org.opencontainers.image.version="${VERSION}" \
+    org.opencontainers.image.revision="${VCS_REF}" \
+    org.opencontainers.image.source="${REPOSITORY}}"
 
 COPY --from=builder /app/target/release/buildhaven .
 COPY --from=builder /app/static ./static
@@ -38,8 +50,7 @@ COPY dist ./dist
 COPY docs ./docs
 
 RUN useradd -m nonroot
-USER root
-#USER nonroot:nonroot
+USER nonroot:nonroot
 
 EXPOSE 3000
 

@@ -4,36 +4,33 @@ use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
 
-pub async fn create_post(pool: &PgPool, new_post: &NewPost) -> Result<Post, sqlx::Error> {
-    let id = Uuid::now_v7();
-    let slug = slugify(&new_post.title);
+// *** Posts-Tags ***
 
-    let post = sqlx::query_file_as!(
-        Post,
-        "sql/queries/posts/create_post.sql",
-        id,
-        new_post.title,
-        new_post.meta_description,
-        slug,
-        new_post.content
+pub async fn get_all_posts_with_tags(pool: &PgPool) -> Result<Vec<PostWithTags>, sqlx::Error> {
+    let rows = sqlx::query_file_as!(
+        PostTagRow,
+        "sql/queries/posts-tags/get-all-posts-with-tags.sql"
     )
-    .fetch_one(pool)
+    .fetch_all(pool)
     .await?;
 
-    Ok(post)
+    Ok(assemble_posts_with_tags(rows))
 }
 
-pub async fn get_all_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
-    sqlx::query_file_as!(Post, "sql/queries/posts/get_all_posts.sql")
+pub async fn get_tags_for_post(pool: &PgPool, post_id: Uuid) -> Result<Vec<Tag>, sqlx::Error> {
+    sqlx::query_file_as!(Tag, "sql/queries/posts-tags/get-tags-for-post.sql", post_id)
         .fetch_all(pool)
         .await
 }
 
-pub async fn get_published_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
+pub async fn get_published_posts_by_tag(
+    pool: &PgPool,
+    tag_slug: &str,
+) -> Result<Vec<Post>, sqlx::Error> {
     sqlx::query_file_as!(
         Post,
-        "sql/queries/posts/get_published_posts.sql",
-        "published"
+        "sql/queries/posts-tags/get-published-posts-by-tag.sql",
+        tag_slug
     )
     .fetch_all(pool)
     .await
@@ -44,23 +41,176 @@ pub async fn get_published_posts_with_tags(
 ) -> Result<Vec<PostWithTags>, sqlx::Error> {
     let rows = sqlx::query_file_as!(
         PostTagRow,
-        "sql/queries/posts/get_published_posts_with_tags.sql",
+        "sql/queries/posts-tags/get-published-posts-with-tags.sql",
         "published"
     )
     .fetch_all(pool)
     .await?;
 
+    Ok(assemble_posts_with_tags(rows))
+}
+
+// *** Posts ***
+
+pub async fn create_post(pool: &PgPool, new_post: &NewPost) -> Result<Post, sqlx::Error> {
+    let id = Uuid::now_v7();
+    let slug = slugify(&new_post.title);
+
+    let mut transaction = pool.begin().await?;
+
+    let post = sqlx::query_file_as!(
+        Post,
+        "sql/queries/posts/create-post.sql",
+        id,
+        new_post.title,
+        new_post.meta_description,
+        slug,
+        new_post.content
+    )
+    .fetch_one(&mut *transaction)
+    .await?;
+
+    sqlx::query_file!(
+        "sql/queries/posts-tags/insert-post-tags.sql",
+        id,
+        new_post.tag_ids.as_slice()
+    )
+    .execute(&mut *transaction)
+    .await?;
+
+    transaction.commit().await?;
+
+    Ok(post)
+}
+
+pub async fn get_all_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
+    sqlx::query_file_as!(Post, "sql/queries/posts/get-all-posts.sql")
+        .fetch_all(pool)
+        .await
+}
+
+pub async fn get_published_posts(pool: &PgPool) -> Result<Vec<Post>, sqlx::Error> {
+    sqlx::query_file_as!(
+        Post,
+        "sql/queries/posts/get-published-posts.sql",
+        "published"
+    )
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn get_post_by_id(pool: &PgPool, post_id: Uuid) -> Result<Option<Post>, sqlx::Error> {
+    let post = sqlx::query_file_as!(Post, "sql/queries/posts/get-post-by-id.sql", post_id)
+        .fetch_optional(pool)
+        .await?;
+
+    Ok(post)
+}
+
+pub async fn get_posts_by_slug(pool: &PgPool, slug: String) -> Result<Option<Post>, sqlx::Error> {
+    let post = sqlx::query_file_as!(Post, "sql/queries/posts/get-post-by-slug.sql", slug)
+        .fetch_optional(pool)
+        .await?;
+
+    Ok(post)
+}
+
+pub async fn update_post(
+    pool: &PgPool,
+    post_id: Uuid,
+    update: &UpdatePost,
+) -> Result<bool, sqlx::Error> {
+    let slug = slugify(&update.title);
+    let result = sqlx::query_file!(
+        "sql/queries/posts/update-post.sql",
+        post_id,
+        update.title,
+        update.meta_description,
+        update.content,
+        slug
+    )
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn delete_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query_file!("sql/queries/posts/delete-post.sql", post_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn publish_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query_file!("sql/queries/posts/publish-post.sql", post_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn unpublish_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query_file!("sql/queries/posts/unpublish-post.sql", post_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}
+
+// *** Tag-related stuff ***
+
+pub async fn get_all_tags(pool: &PgPool) -> Result<Vec<Tag>, sqlx::Error> {
+    sqlx::query_file_as!(Tag, "sql/queries/tags/get-all-tags.sql")
+        .fetch_all(pool)
+        .await
+}
+
+pub async fn get_tag_by_slug(pool: &PgPool, slug: &str) -> Result<Option<Tag>, sqlx::Error> {
+    sqlx::query_file_as!(Tag, "sql/queries/tags/get-tag-by-slug.sql", slug)
+        .fetch_optional(pool)
+        .await
+}
+
+// *** User-related stuff ***
+
+pub async fn find_user_by_email(pool: &PgPool, email: &str) -> Result<Option<User>, sqlx::Error> {
+    let user = sqlx::query_file_as!(User, "sql/queries/users/find-user-by-email.sql", email,)
+        .fetch_optional(pool)
+        .await?;
+
+    Ok(user)
+}
+
+pub async fn find_user_by_id(pool: &PgPool, user_id: Uuid) -> Result<Option<User>, sqlx::Error> {
+    let user = sqlx::query_file_as!(User, "sql/queries/users/find-user-by-id.sql", user_id)
+        .fetch_optional(pool)
+        .await?;
+
+    Ok(user)
+}
+
+// *** Analytics ***
+
+pub async fn increment_post_views(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query_file!("sql/queries/analytics/increment-post-views.sql", post_id)
+        .execute(pool)
+        .await?;
+
+    Ok(result.rows_affected() > 0)
+}
+
+// *** Helper methods ***
+
+fn assemble_posts_with_tags(rows: Vec<PostTagRow>) -> Vec<PostWithTags> {
     let mut posts: Vec<PostWithTags> = Vec::new();
-    let mut post_indices: HashMap<uuid::Uuid, usize> = HashMap::new();
+    let mut post_indices: HashMap<Uuid, usize> = HashMap::new();
 
     for row in rows {
-        // Find the post we've already created, or create it.
         let index = match post_indices.get(&row.id).copied() {
             Some(index) => index,
-
             None => {
                 let index = posts.len();
-
                 posts.push(PostWithTags {
                     post: Post {
                         id: row.id,
@@ -82,7 +232,6 @@ pub async fn get_published_posts_with_tags(
             }
         };
 
-        // LEFT JOIN means a post may not have a tag.
         if let (Some(id), Some(name), Some(slug), Some(created_at), Some(colour), Some(published)) = (
             row.tag_id,
             row.tag_name,
@@ -102,137 +251,5 @@ pub async fn get_published_posts_with_tags(
         }
     }
 
-    Ok(posts)
-}
-
-pub async fn get_posts_paginated(
-    pool: &PgPool,
-    limit: i64,
-    offset: i64,
-) -> Result<Vec<Post>, sqlx::Error> {
-    sqlx::query_file_as!(
-        Post,
-        "sql/queries/posts/get_posts_paginated.sql",
-        limit,
-        offset
-    )
-    .fetch_all(pool)
-    .await
-}
-
-pub async fn get_post_by_id(pool: &PgPool, post_id: Uuid) -> Result<Option<Post>, sqlx::Error> {
-    let post = sqlx::query_file_as!(Post, "sql/queries/posts/get_post_by_id.sql", post_id)
-        .fetch_optional(pool)
-        .await?;
-
-    Ok(post)
-}
-
-pub async fn get_posts_by_slug(pool: &PgPool, slug: String) -> Result<Option<Post>, sqlx::Error> {
-    let post = sqlx::query_file_as!(Post, "sql/queries/posts/get_posts_by_slug.sql", slug)
-        .fetch_optional(pool)
-        .await?;
-
-    Ok(post)
-}
-
-pub async fn update_post(
-    pool: &PgPool,
-    post_id: Uuid,
-    update: &UpdatePost,
-) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query_file!(
-        "sql/queries/posts/update_post.sql",
-        post_id,
-        update.title,
-        update.meta_description,
-        update.content
-    )
-    .execute(pool)
-    .await?;
-
-    Ok(result.rows_affected() > 0)
-}
-
-pub async fn delete_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query_file!("sql/queries/posts/delete_post.sql", post_id)
-        .execute(pool)
-        .await?;
-
-    Ok(result.rows_affected() > 0)
-}
-
-pub async fn publish_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query_file!("sql/queries/posts/publish_post.sql", post_id)
-        .execute(pool)
-        .await?;
-
-    Ok(result.rows_affected() > 0)
-}
-
-pub async fn unpublish_post(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query_file!("sql/queries/posts/unpublish_post.sql", post_id)
-        .execute(pool)
-        .await?;
-
-    Ok(result.rows_affected() > 0)
-}
-
-pub async fn increment_post_views(pool: &PgPool, post_id: Uuid) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query_file!("sql/queries/posts/increment_post_views.sql", post_id)
-        .execute(pool)
-        .await?;
-
-    Ok(result.rows_affected() > 0)
-}
-
-// *** User-related stuff ***
-
-pub async fn find_user_by_email(pool: &PgPool, email: &str) -> Result<Option<User>, sqlx::Error> {
-    let user = sqlx::query_file_as!(User, "sql/queries/users/find_user_by_email.sql", email,)
-        .fetch_optional(pool)
-        .await?;
-
-    Ok(user)
-}
-
-pub async fn find_user_by_id(pool: &PgPool, user_id: Uuid) -> Result<Option<User>, sqlx::Error> {
-    let user = sqlx::query_file_as!(User, "sql/queries/users/find_user_by_id.sql", user_id)
-        .fetch_optional(pool)
-        .await?;
-
-    Ok(user)
-}
-
-// *** Tag-related stuff ***
-
-pub async fn get_all_tags(pool: &PgPool) -> Result<Vec<Tag>, sqlx::Error> {
-    sqlx::query_file_as!(Tag, "sql/queries/tags/get_all_tags.sql")
-        .fetch_all(pool)
-        .await
-}
-
-pub async fn get_tag_by_slug(pool: &PgPool, slug: &str) -> Result<Option<Tag>, sqlx::Error> {
-    sqlx::query_file_as!(Tag, "sql/queries/tags/get_tag_by_slug.sql", slug)
-        .fetch_optional(pool)
-        .await
-}
-
-pub async fn get_tags_for_post(pool: &PgPool, post_id: Uuid) -> Result<Vec<Tag>, sqlx::Error> {
-    sqlx::query_file_as!(Tag, "sql/queries/tags/get_tags_for_post.sql", post_id)
-        .fetch_all(pool)
-        .await
-}
-
-pub async fn get_published_posts_by_tag(
-    pool: &PgPool,
-    tag_slug: &str,
-) -> Result<Vec<Post>, sqlx::Error> {
-    sqlx::query_file_as!(
-        Post,
-        "sql/queries/posts/get_published_posts_by_tag.sql",
-        tag_slug
-    )
-    .fetch_all(pool)
-    .await
+    posts
 }

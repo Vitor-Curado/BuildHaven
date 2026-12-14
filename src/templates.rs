@@ -79,6 +79,14 @@ pub struct Stuff {
 }
 
 #[derive(Clone)]
+pub struct AdminTagOption {
+    pub id: uuid::Uuid,
+    pub name: String,
+    pub colour: String,
+    pub selected: bool,
+}
+
+#[derive(Clone)]
 pub struct BaseTemplateContext {
     pub page: PageMetadata,
     pub stuff: Stuff,
@@ -152,6 +160,8 @@ impl BaseTemplateContext {
     }
 }
 
+// Public-related
+
 #[derive(Template)]
 #[template(path = "pages/login.html")]
 pub struct LoginTemplate {
@@ -159,10 +169,10 @@ pub struct LoginTemplate {
 }
 
 #[derive(Template)]
-#[template(path = "pages/index.html")]
+#[template(path = "pages/home.html")]
 pub struct IndexTemplate {
     pub base: BaseTemplateContext,
-    pub postsWithTags: Vec<PostWithTags>,
+    pub posts_with_tags: Vec<PostWithTags>,
 }
 
 #[derive(Template)]
@@ -178,6 +188,36 @@ pub struct BlogPostTemplate {
 pub struct TagsTemplate {
     pub base: BaseTemplateContext,
     pub tags: Vec<Tag>,
+}
+
+// Admin-related
+
+#[derive(Template)]
+#[template(path = "pages/admin.html")]
+pub struct AdminTemplate {
+    pub base: BaseTemplateContext,
+}
+
+#[derive(Template)]
+#[template(path = "pages/admin/posts.html")]
+pub struct AdminPostsTemplate {
+    pub base: BaseTemplateContext,
+    pub posts: Vec<PostWithTags>,
+}
+
+#[derive(Template)]
+#[template(path = "pages/admin/post-new.html")]
+pub struct AdminNewPostTemplate {
+    pub base: BaseTemplateContext,
+    pub tags: Vec<AdminTagOption>,
+}
+
+#[derive(Template)]
+#[template(path = "pages/admin/post-edit.html")]
+pub struct AdminEditPostTemplate {
+    pub base: BaseTemplateContext,
+    pub tags: Vec<AdminTagOption>,
+    pub post: Post,
 }
 
 // SSG templates
@@ -196,30 +236,6 @@ pub struct ContactTemplate {
     pub base: BaseTemplateContext,
 }
 
-// Admin-related
-
 #[derive(Template)]
-#[template(path = "pages/admin.html")]
-pub struct AdminTemplate {
-    pub base: BaseTemplateContext,
-}
-
-#[derive(Template)]
-#[template(path = "pages/admin/posts.html")]
-pub struct AdminPostsTemplate {
-    pub base: BaseTemplateContext,
-    pub posts: Vec<Post>,
-}
-
-#[derive(Template)]
-#[template(path = "pages/admin/post_new.html")]
-pub struct AdminNewPostTemplate {
-    pub base: BaseTemplateContext,
-}
-
-#[derive(Template)]
-#[template(path = "pages/admin/post_edit.html")]
-pub struct AdminEditPostTemplate {
-    pub base: BaseTemplateContext,
-    pub post: Post,
-}
+#[template(path = "partials/footer.html")]
+pub struct FooterTemplate;

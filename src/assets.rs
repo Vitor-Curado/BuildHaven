@@ -2,7 +2,7 @@ use crate::{
     constants::{descriptions, icons, locales, paths::VITE_MANIFEST, routes, titles},
     error::{AppError, AppResult},
     navbar::DOCS,
-    templates::{BaseTemplateContext, ContactTemplate, DocsTemplate},
+    templates::{BaseTemplateContext, ContactTemplate, DocsTemplate, FooterTemplate},
     utils::markdown_to_html,
 };
 use askama::Template;
@@ -27,12 +27,14 @@ struct ViteManifest {
 pub struct Assets {
     pub css: String,
     pub js: String,
+    pub footer: String,
 }
 
 impl Assets {
     pub fn new() -> AppResult<Self> {
         let content = fs::read_to_string(VITE_MANIFEST)?;
         let manifest: ViteManifest = serde_json::from_str(&content)?;
+        let footer = FooterTemplate.render()?;
 
         Ok(Self {
             css: manifest
@@ -42,6 +44,7 @@ impl Assets {
                 .cloned()
                 .ok_or(AppError::MissingAsset("index.css"))?,
             js: manifest.index.file,
+            footer,
         })
     }
 
